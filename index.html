@@ -91,12 +91,13 @@
         }
 
         .empty-state {
-            width: 100%; text-align: center; color: #777;
+            width: 100%; align-self: center;
+            text-align: center; color: #777;
             padding: 40px 20px; box-sizing: border-box;
         }
 
         .tank-wrapper { display: flex; flex-direction: column; align-items: center; gap: 15px; min-width: 220px; cursor: pointer; }
-        .tank-lid { width: 45px; height: 16px; background-color: #a4a4a8; border-radius: 4px; }
+        .tank-lid { width: 45px; height: 16px; background-color: #a4a4a8; border-radius: 4px; flex-shrink: 0; }
 
         .tank-body {
             position: relative; width: 200px; height: 380px;
@@ -136,7 +137,7 @@
         .tank-total-amount { font-size: 1.3rem; color: #222; white-space: nowrap; }
         .tank-budget-text { font-size: 0.8rem; color: #777; font-weight: normal; white-space: nowrap; }
 
-        .category-name { font-size: 1.15rem; font-weight: bold; color: #444; text-align: center; word-break: break-word; }
+        .category-name { font-size: 1.15rem; font-weight: bold; color: #444; text-align: center; word-break: break-word; flex-shrink: 0; }
 
         /* ＋ボタン（マイルドな青緑アースカラー） */
         .fab {
@@ -148,7 +149,7 @@
             box-shadow: 0 4px 12px rgba(85,156,173,0.3); cursor: pointer; border: none; z-index: 50;
         }
 
-        /* --- ③ スマホ向け（600px以下）2行・横スクロールグリッド --- */
+        /* --- ③ スマホ向け（600px以下）2行・横スクロール・縦幅自動フィット --- */
         @media (max-width: 600px) {
             header {
                 padding: max(12px, env(safe-area-inset-top)) 12px 10px 12px;
@@ -169,20 +170,24 @@
             .genre-chip-amount { font-size: 0.85rem; }
 
             #tank-container {
-                display: block;
+                display: flex;
+                align-items: stretch;
                 padding: 0;
                 overflow-x: auto;
                 overflow-y: hidden;
             }
             .tank-grid {
                 display: grid;
-                grid-template-rows: repeat(2, auto);
+                grid-template-rows: repeat(2, minmax(0, 1fr));
                 grid-template-columns: repeat(var(--mobile-cols, 2), calc((100vw - 42px) / 2));
-                gap: 16px 14px;
+                gap: 14px 14px;
                 width: max-content;
-                padding: 16px 14px max(80px, calc(env(safe-area-inset-bottom) + 70px)) 14px;
+                height: 100%;
+                min-height: 0;
+                flex-shrink: 0;
+                padding: 12px 14px max(18px, calc(env(safe-area-inset-bottom) + 12px)) 14px;
                 box-sizing: border-box;
-                align-items: start;
+                align-items: stretch;
                 justify-items: center;
             }
             /* 5個以上あるときは右端に次列がわずかにのぞく幅にする */
@@ -191,13 +196,16 @@
             }
 
             .tank-wrapper {
-                min-width: 0; width: 100%; max-width: 175px; gap: 6px;
+                min-width: 0; width: 100%; max-width: none;
+                height: 100%; min-height: 0;
+                gap: 6px;
             }
-            .tank-lid { width: 34px; height: 10px; border-radius: 3px; }
+            .tank-lid { width: 34px; height: 10px; border-radius: 3px; flex-shrink: 0; }
             .tank-body {
                 width: 100%;
-                height: clamp(140px, 24vh, 205px);
-                height: clamp(140px, 24dvh, 205px);
+                flex: 1;
+                min-height: 0;
+                height: auto;
                 border-width: 4px; border-radius: 14px;
                 box-sizing: border-box;
             }
@@ -206,11 +214,11 @@
             .tank-total { padding: 7px 9px; min-width: 74px; border-radius: 10px; }
             .tank-total-amount { font-size: 1.02rem; }
             .tank-budget-text { font-size: 0.7rem; }
-            .category-name { font-size: 0.96rem; }
+            .category-name { font-size: 0.96rem; line-height: 1.25; }
 
             .fab {
-                width: 54px; height: 54px; font-size: 32px; line-height: 50px;
-                bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px)); right: 18px;
+                width: 52px; height: 52px; font-size: 30px; line-height: 48px;
+                bottom: max(18px, calc(env(safe-area-inset-bottom) + 12px)); right: 12px;
             }
         }
 
@@ -667,6 +675,9 @@
         }
 
         window.addEventListener('resize', applyWaterHeights);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', applyWaterHeights);
+        }
 
         function closeAllModals() {
             document.getElementById('overlay').classList.remove('active');
@@ -748,6 +759,7 @@
             input.value = '';
             renderGenreManager();
             renderSummary();
+            requestAnimationFrame(applyWaterHeights);
         }
 
         function moveGenre(index, direction) {
@@ -789,6 +801,7 @@
             saveGenreState();
             renderGenreManager();
             renderSummary();
+            requestAnimationFrame(applyWaterHeights);
         }
 
         function assignCategoryGenre(catIdx, genreIdxVal) {
