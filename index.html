@@ -47,7 +47,6 @@
         }
         .summary-label { font-size: 0.8rem; color: #777; font-weight: bold; }
         .summary-amount { font-size: 1.25rem; color: #333; font-weight: bold; }
-        .summary-budget { font-size: 0.8rem; color: #888; }
         .btn-genre-link {
             background: #efeff4; color: #4a6fa5; border: 1px solid #dcdce2;
             border-radius: 8px; padding: 5px 10px; font-size: 0.8rem; font-weight: bold;
@@ -163,7 +162,6 @@
 
             #summary-bar { padding: 8px 12px; gap: 6px; }
             .summary-amount { font-size: 1.1rem; }
-            .summary-budget { font-size: 0.74rem; }
             .btn-genre-link { font-size: 0.75rem; padding: 4px 8px; }
             .genre-chip { padding: 5px 9px; gap: 5px; }
             .genre-chip-name { font-size: 0.75rem; }
@@ -333,7 +331,6 @@
             <div class="summary-total-main">
                 <span class="summary-label">合計</span>
                 <span class="summary-amount" id="summary-total-amount">0円</span>
-                <span class="summary-budget" id="summary-total-budget"></span>
             </div>
             <button class="btn-genre-link" onclick="showGenreModal()">ジャンル設定</button>
         </div>
@@ -555,14 +552,11 @@
             const monthStr = getTargetMonthStr();
 
             let totalSpent = 0;
-            let totalBudget = 0;
             categories.forEach(cat => {
                 totalSpent += getCategoryMonthTotal(cat, monthStr);
-                totalBudget += getCategoryBudget(cat);
             });
 
             document.getElementById('summary-total-amount').innerText = formatYen(totalSpent);
-            document.getElementById('summary-total-budget').innerText = categories.length > 0 ? `/ 予算 ${formatYen(totalBudget)}` : '';
 
             const genresEl = document.getElementById('summary-genres');
             if (genres.length === 0) {
