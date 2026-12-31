@@ -10,34 +10,42 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #f4f4f7; margin: 0; padding: 0;
-            display: flex; flex-direction: column; height: 100vh;
-            color: #444; 
+            display: flex; flex-direction: column;
+            height: 100vh; height: 100dvh; overflow: hidden;
+            color: #444;
         }
         header {
-            background: #fff; 
+            background: #fff; flex-shrink: 0;
             padding: max(16px, env(safe-area-inset-top)) 20px 16px 20px;
             display: flex; justify-content: space-between; align-items: center;
             box-shadow: 0 1px 3px rgba(0,0,0,0.06);
         }
-        
+
         .month-selector { display: flex; align-items: center; gap: 10px; }
         .month-selector button { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: #4a6fa5; padding: 0 5px; }
         .month-selector h1 { margin: 0; font-size: 1.15rem; color: #333; min-width: 100px; text-align: center; }
-        
+
         .header-buttons { display: flex; gap: 12px; align-items: center; }
-        .btn { color: #4a6fa5; background: none; border: none; font-size: 0.95rem; font-weight: bold; cursor: pointer; padding: 4px 8px;}
+        .btn { color: #4a6fa5; background: none; border: none; font-size: 0.95rem; font-weight: bold; cursor: pointer; padding: 4px 8px; }
         .btn-reload { color: #c94a4a; font-size: 1.1rem; }
         .btn-icon { font-size: 1.3rem; color: #5a5a5a; }
 
         #tank-container {
-            flex: 1; display: flex; gap: 40px; padding: 40px 20px;
-            overflow-x: auto; align-items: center;
+            flex: 1; min-height: 0;
+            display: flex; gap: 40px; padding: 40px 20px;
+            overflow-x: auto; overflow-y: hidden; align-items: center;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1; width: 100%;
+            text-align: center; color: #777; margin-top: 50px;
         }
 
         /* --- ② タンクのデザイン --- */
         .tank-wrapper { display: flex; flex-direction: column; align-items: center; gap: 15px; min-width: 220px; cursor: pointer; }
         .tank-lid { width: 45px; height: 16px; background-color: #a4a4a8; border-radius: 4px; }
-        
+
         .tank-body {
             position: relative; width: 200px; height: 380px;
             background-color: rgba(74, 111, 165, 0.03);
@@ -46,55 +54,102 @@
             transform: translateZ(0);
             -webkit-mask-image: -webkit-radial-gradient(white, black);
         }
-        
+
         .tank-ticks {
             position: absolute; top: 0; left: 0; right: 0; bottom: 0;
             display: flex; flex-direction: column; justify-content: space-evenly; pointer-events: none; z-index: 10;
         }
         .tick { display: flex; justify-content: space-between; width: 100%; }
-        .tick::before, .tick::after { content: ''; width: 100px; height: 1.5px; background-color: #c8c8cc; }
-        .tick::before { width: 10px; }
-        .tick::after { width: 10px; }
-        
+        .tick::before, .tick::after { content: ''; width: 10px; height: 1.5px; background-color: #c8c8cc; }
+
         .water-container {
             position: absolute; top: 0; left: 0; right: 0; bottom: -2px;
             display: flex; flex-direction: column-reverse; justify-content: flex-start;
         }
-        
+
         .water-layer {
             width: 100%; transition: height 0.8s ease-out; flex-shrink: 0;
             border-top: 1px solid rgba(255, 255, 255, 0.45);
         }
-        
+
         .tank-total {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
             z-index: 20; background: rgba(255, 255, 255, 0.9);
-            padding: 10px 14px; border-radius: 12px; font-weight: bold; color: #444; 
+            padding: 10px 14px; border-radius: 12px; font-weight: bold; color: #444;
             backdrop-filter: blur(4px); display: flex; flex-direction: column; align-items: center; gap: 3px;
-            min-width: 90px; pointer-events: none;
+            min-width: 90px; max-width: calc(100% - 20px); box-sizing: border-box;
+            text-align: center; pointer-events: none;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         }
-        .tank-total-amount { font-size: 1.3rem; color: #222; }
-        .tank-budget-text { font-size: 0.8rem; color: #777; font-weight: normal; }
-        
-        .category-name { font-size: 1.15rem; font-weight: bold; color: #444; }
-        
-        /* ＋ボタン（マイルドな青緑アースカラーに） */
+        .tank-total-amount { font-size: 1.3rem; color: #222; white-space: nowrap; }
+        .tank-budget-text { font-size: 0.8rem; color: #777; font-weight: normal; white-space: nowrap; }
+
+        .category-name { font-size: 1.15rem; font-weight: bold; color: #444; text-align: center; word-break: break-word; }
+
+        /* ＋ボタン（マイルドな青緑アースカラー） */
         .fab {
-            position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px;
+            position: fixed;
+            bottom: max(28px, calc(env(safe-area-inset-bottom) + 16px)); right: 30px;
+            width: 60px; height: 60px;
             background-color: #559cad; color: white; border-radius: 30px;
             font-size: 36px; line-height: 56px; text-align: center;
             box-shadow: 0 4px 12px rgba(85,156,173,0.3); cursor: pointer; border: none; z-index: 50;
         }
 
-        /* --- ③ モーダル（ボトムシート）のデザイン --- */
+        /* --- ③ スマホ向け（600px以下）2列グリッドレイアウト --- */
+        @media (max-width: 600px) {
+            header {
+                padding: max(12px, env(safe-area-inset-top)) 12px 12px 12px;
+            }
+            .month-selector { gap: 4px; }
+            .month-selector button { font-size: 1.2rem; padding: 0 4px; }
+            .month-selector h1 { font-size: 1.05rem; min-width: 88px; }
+            .header-buttons { gap: 8px; }
+            .btn { font-size: 0.9rem; padding: 4px 6px; }
+            .btn-icon { font-size: 1.25rem; }
+
+            #tank-container {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 20px 14px;
+                padding: 20px 14px max(96px, calc(env(safe-area-inset-bottom) + 84px)) 14px;
+                align-content: start;
+                align-items: start;
+                justify-items: center;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+
+            .tank-wrapper {
+                min-width: 0; width: 100%; max-width: 175px; gap: 8px;
+            }
+            .tank-lid { width: 34px; height: 11px; border-radius: 3px; }
+            .tank-body {
+                width: 100%; height: 225px;
+                border-width: 4px; border-radius: 14px;
+                box-sizing: border-box;
+            }
+            .tick::before, .tick::after { width: 8px; }
+
+            .tank-total { padding: 8px 10px; min-width: 76px; border-radius: 10px; }
+            .tank-total-amount { font-size: 1.05rem; }
+            .tank-budget-text { font-size: 0.72rem; }
+            .category-name { font-size: 1rem; }
+
+            .fab {
+                width: 54px; height: 54px; font-size: 32px; line-height: 50px;
+                bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px)); right: 18px;
+            }
+        }
+
+        /* --- ④ モーダル（ボトムシート）のデザイン --- */
         .overlay {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
             background: rgba(0,0,0,0.4); opacity: 0; pointer-events: none;
             transition: opacity 0.3s ease; z-index: 100;
         }
         .overlay.active { opacity: 1; pointer-events: auto; }
-        
+
         .modal {
             position: fixed; bottom: -100%; left: 0; right: 0;
             background: #fff; padding: 24px 20px 40px 20px;
@@ -106,7 +161,7 @@
         }
         .modal.active { bottom: 0; }
         .modal h2 { margin: 0; font-size: 1.25rem; color: #333; text-align: center; }
-        
+
         .input-group { display: flex; flex-direction: column; gap: 8px; }
         .input-group label { font-size: 0.85rem; color: #666; font-weight: bold; }
         .input-group input, .input-group select {
@@ -125,12 +180,12 @@
 
         #detail-modal { height: 80vh; }
         .history-item {
-            display: flex; align-items: center; background: #fff; padding: 14px 16px; 
+            display: flex; align-items: center; background: #fff; padding: 14px 16px;
             border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); margin-bottom: 12px;
             border: 1px solid #e9e9e9; gap: 10px;
         }
         .history-actions { display: flex; gap: 8px; flex-shrink: 0; }
-        
+
         .btn-edit { background-color: #72a276; color: white; border: none; width: 34px; height: 34px; border-radius: 17px; font-size: 0.9rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
         .btn-delete { background-color: #c95a5a; color: white; border: none; width: 34px; height: 34px; border-radius: 17px; font-size: 1.1rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
@@ -148,7 +203,7 @@
     <header>
         <div class="month-selector">
             <button onclick="prevMonth()">◀</button>
-            <h1 id="current-month-display">2026年11月</h1>
+            <h1 id="current-month-display">2026年12月</h1>
             <button onclick="nextMonth()">▶</button>
         </div>
         <div class="header-buttons">
@@ -218,20 +273,20 @@
             <h2 style="margin: 0; font-size: 1.4rem;">設定・データ管理</h2>
             <button class="btn-cancel" style="padding: 8px 16px; border-radius: 8px; font-weight: bold;" onclick="closeAllModals()">閉じる</button>
         </div>
-        
+
         <div class="input-group">
             <label>カテゴリの管理・並べ替え</label>
             <div id="category-manage-list" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px;"></div>
             <button class="btn-save" onclick="addCategory()" style="background:#528a55; padding: 12px; border-radius: 12px; border:none; color:white; font-weight:bold; font-size:1.05rem; cursor:pointer;">＋ 新しいカテゴリを追加</button>
         </div>
-        
+
         <hr style="border: none; border-top: 1px solid #eef; margin: 15px 0;">
-        
+
         <div class="input-group">
             <label>データのバックアップ（書き出し）</label>
             <button class="btn-save" onclick="exportData()" style="padding: 12px; border-radius: 12px; border:none; color:white; font-weight:bold; font-size:1.05rem; cursor:pointer;">📥 バックアップを保存</button>
         </div>
-        
+
         <div class="input-group">
             <label>データの復元（読み込み）</label>
             <button class="btn-cancel" onclick="document.getElementById('import-file').click()" style="padding: 12px; border-radius: 12px; border:none; font-weight:bold; font-size:1.05rem; cursor:pointer;">📤 バックアップを復元</button>
@@ -239,26 +294,25 @@
         </div>
     </div>
 
-    <!-- --- ⑤ 動作とデータの仕組み（セーフティ強化版） --- -->
+    <!-- --- ⑤ 動作とデータの仕組み（セーフティ強化・サイズ自動連動版） --- -->
     <script>
-        // ★エラーで処理が止まらないよう、データの読み込みを堅牢にしました
         let categories = ['食費', '日用品'];
         let records = [];
         let budgets = {};
-        
+
         try {
             const savedCat = JSON.parse(localStorage.getItem('wl_categories'));
             if (savedCat && Array.isArray(savedCat)) categories = savedCat;
-            
+
             const savedRec = JSON.parse(localStorage.getItem('wl_records'));
             if (savedRec && Array.isArray(savedRec)) records = savedRec;
-            
+
             const savedBud = JSON.parse(localStorage.getItem('wl_budgets'));
             if (savedBud && typeof savedBud === 'object') budgets = savedBud;
         } catch (e) {
             console.error("データ読み込みエラー", e);
         }
-        
+
         let currentEditId = null;
         let currentOpenCategory = '';
         const waterColors = ['#5b8fb9', '#7ea172', '#d9a05b', '#a484b5', '#c47a82', '#73a9ad', '#d3b15d'];
@@ -276,14 +330,24 @@
         function prevMonth() { currentDisplayDate.setMonth(currentDisplayDate.getMonth() - 1); updateMonthDisplay(); }
         function nextMonth() { currentDisplayDate.setMonth(currentDisplayDate.getMonth() + 1); updateMonthDisplay(); }
 
+        // 画面サイズに応じたタンク実寸に合わせて水面の高さを設定
+        function applyWaterHeights() {
+            document.querySelectorAll('.tank-body').forEach(body => {
+                const maxHeight = body.clientHeight;
+                body.querySelectorAll('.water-layer').forEach(water => {
+                    const ratio = parseFloat(water.getAttribute('data-ratio')) || 0;
+                    water.style.height = (ratio * maxHeight) + 'px';
+                });
+            });
+        }
+
         function renderTanks() {
             const container = document.getElementById('tank-container');
             container.innerHTML = '';
-            
-            // ★カテゴリが0個の時に真っ白にならないようにする特別メッセージ
+
             if (categories.length === 0) {
                 container.innerHTML = `
-                    <div style="width: 100%; text-align: center; color: #777; margin-top: 50px;">
+                    <div class="empty-state">
                         <div style="font-size: 3rem; margin-bottom: 15px;">📝</div>
                         <p style="font-size: 1.1rem; font-weight: bold;">カテゴリがありません</p>
                         <p style="font-size: 0.9rem;">右上の「⚙️」ボタンから新しいカテゴリを追加してください。</p>
@@ -291,23 +355,21 @@
                 `;
                 return;
             }
-            
+
             const targetY = currentDisplayDate.getFullYear();
             const targetM = String(currentDisplayDate.getMonth() + 1).padStart(2, '0');
             const targetMonthStr = `${targetY}-${targetM}`;
-            
+
             categories.forEach(category => {
-                // ★日付データが壊れていてもフリーズしないように安全対策（r.date && を追加）
                 const categoryRecords = records.filter(r => r.category === category && r.date && r.date.startsWith(targetMonthStr));
                 const totalSpent = categoryRecords.reduce((sum, record) => sum + record.amount, 0);
-                const categoryBudget = budgets[category] || 10000;
-                const maxHeight = 380;
-                
+                const categoryBudget = (budgets[category] && budgets[category] > 0) ? budgets[category] : 10000;
+
                 let waterHTML = '';
                 categoryRecords.forEach((record, index) => {
-                    let h = (record.amount / categoryBudget) * maxHeight;
-                    let color = waterColors[index % waterColors.length];
-                    waterHTML += `<div class="water-layer" style="height: 0px; background-color: ${color};" data-target-height="${h}px"></div>`;
+                    const ratio = (Number(record.amount) || 0) / categoryBudget;
+                    const color = waterColors[index % waterColors.length];
+                    waterHTML += `<div class="water-layer" style="height: 0px; background-color: ${color};" data-ratio="${ratio}"></div>`;
                 });
 
                 const tankHTML = `
@@ -331,13 +393,13 @@
                 `;
                 container.insertAdjacentHTML('beforeend', tankHTML);
             });
-            
+
             setTimeout(() => {
-                document.querySelectorAll('.water-layer').forEach(water => {
-                    water.style.height = water.getAttribute('data-target-height');
-                });
+                applyWaterHeights();
             }, 50);
         }
+
+        window.addEventListener('resize', applyWaterHeights);
 
         function closeAllModals() {
             document.getElementById('overlay').classList.remove('active');
@@ -411,7 +473,7 @@
             document.getElementById('expense-modal-title').innerText = "支出の入力";
             const select = document.getElementById('expense-category');
             select.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
-            
+
             if (!currentEditId) {
                 const today = new Date();
                 const y = today.getFullYear();
@@ -430,10 +492,10 @@
             const cat = document.getElementById('expense-category').value;
             const amt = parseInt(document.getElementById('expense-amount').value, 10);
             const memo = document.getElementById('expense-memo').value || '';
-            
+
             if (!dateVal) return alert("日付を選択してください");
             if (!amt || isNaN(amt)) return alert("正しい金額を入力してください");
-            
+
             if (currentEditId) {
                 const index = records.findIndex(r => r.id === currentEditId);
                 if (index !== -1) {
@@ -446,7 +508,7 @@
                 records.push({ id: Date.now(), category: cat, amount: amt, memo: memo, date: dateVal });
             }
             localStorage.setItem('wl_records', JSON.stringify(records));
-            
+
             const savedDateObj = new Date(dateVal);
             currentDisplayDate.setFullYear(savedDateObj.getFullYear());
             currentDisplayDate.setMonth(savedDateObj.getMonth());
@@ -459,18 +521,18 @@
             if (!record) return;
             currentEditId = id;
             document.getElementById('expense-modal-title').innerText = "支出の修正";
-            
+
             let dStr = record.date || '';
             if (dStr.includes('T')) dStr = dStr.split('T')[0];
             document.getElementById('expense-date').value = dStr;
-            
+
             const select = document.getElementById('expense-category');
             select.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
             select.value = record.category;
-            
+
             document.getElementById('expense-amount').value = record.amount;
             document.getElementById('expense-memo').value = record.memo || '';
-            
+
             document.getElementById('detail-modal').classList.remove('active');
             document.getElementById('expense-modal').classList.add('active');
         }
@@ -501,7 +563,7 @@
             const cat = document.getElementById('budget-category').value;
             const amt = parseInt(document.getElementById('budget-amount').value, 10);
             if (!amt || isNaN(amt)) return alert("正しい金額を入力してください");
-            budgets[cat] = amt; 
+            budgets[cat] = amt;
             localStorage.setItem('wl_budgets', JSON.stringify(budgets));
             renderTanks();
             closeAllModals();
@@ -512,35 +574,34 @@
             const targetY = currentDisplayDate.getFullYear();
             const targetM = String(currentDisplayDate.getMonth() + 1).padStart(2, '0');
             const targetMonthStr = `${targetY}-${targetM}`;
-            
+
             document.getElementById('detail-title').innerText = `${category} (${targetM}月) の履歴`;
             const content = document.getElementById('detail-content');
-            
+
             const categoryRecords = records.filter(r => r.category === category && r.date && r.date.startsWith(targetMonthStr));
             let listHTML = '';
-            
+
             const reversedRecords = [...categoryRecords].reverse();
-            
+
             reversedRecords.forEach((record, revIndex) => {
                 const originalIndex = categoryRecords.length - 1 - revIndex;
                 const color = waterColors[originalIndex % waterColors.length];
-                
-                // ★日付が無い古いデータが混ざっていてもエラーにならないように安全に変換
+
                 let displayDate = '日付なし';
                 if (record.date) {
                     if (record.date.includes('T')) {
                         const d = new Date(record.date);
                         displayDate = (d.getMonth() + 1) + '/' + d.getDate();
                     } else {
-                        const parts = record.date.split('-'); 
+                        const parts = record.date.split('-');
                         if (parts.length >= 3) {
                             displayDate = parseInt(parts[1]) + '/' + parseInt(parts[2]);
                         }
                     }
                 }
-                
+
                 if (!record.id) { record.id = new Date(record.date || Date.now()).getTime() + Math.random(); }
-                
+
                 listHTML += `
                     <div class="history-item">
                         <div style="width: 20px; height: 20px; border-radius: 10px; background-color: ${color}; flex-shrink: 0;"></div>
@@ -549,7 +610,7 @@
                             <div style="font-weight: bold; font-size: 1.05rem; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${record.memo || '入力なし'}</div>
                         </div>
                         <div style="font-size: 1.2rem; font-weight: bold; color: #444; margin-right: 4px;">${record.amount}円</div>
-                        
+
                         <div class="history-actions">
                             <button class="btn-edit" onclick="event.stopPropagation(); editRecord(${record.id})">✎</button>
                             <button class="btn-delete" onclick="event.stopPropagation(); deleteRecord(${record.id})">×</button>
@@ -557,9 +618,9 @@
                     </div>
                 `;
             });
-            
+
             if (categoryRecords.length === 0) listHTML = '<p style="text-align: center; color: #888; margin-top: 40px;">まだ記録がありません</p>';
-            
+
             content.innerHTML = listHTML;
             document.getElementById('overlay').classList.add('active');
             document.getElementById('detail-modal').classList.add('active');
@@ -585,7 +646,7 @@
             const file = event.target.files[0];
             if (!file) return;
             if (!confirm("現在のデータはすべて消去され、バックアップデータで上書きされます。本当によろしいですか？")) {
-                event.target.value = ''; 
+                event.target.value = '';
                 return;
             }
             const reader = new FileReader();
@@ -604,7 +665,7 @@
                         updateMonthDisplay();
                     } else { alert("ファイル形式が正しくありません。"); }
                 } catch (error) { alert("ファイルの読み込みに失敗しました。"); }
-                event.target.value = ''; 
+                event.target.value = '';
             };
             reader.readAsText(file);
         }
