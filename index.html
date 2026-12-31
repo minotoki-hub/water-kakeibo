@@ -16,9 +16,10 @@
         }
         header {
             background: #fff; flex-shrink: 0;
-            padding: max(16px, env(safe-area-inset-top)) 20px 16px 20px;
+            padding: max(14px, env(safe-area-inset-top)) 20px 12px 20px;
             display: flex; justify-content: space-between; align-items: center;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            position: relative; z-index: 10;
         }
 
         .month-selector { display: flex; align-items: center; gap: 10px; }
@@ -30,9 +31,54 @@
         .btn-reload { color: #c94a4a; font-size: 1.1rem; }
         .btn-icon { font-size: 1.3rem; color: #5a5a5a; }
 
+        /* --- サマリーバー（全体合計・ジャンル別合計） --- */
+        #summary-bar {
+            background: #fafafc;
+            border-bottom: 1px solid #e6e6eb;
+            padding: 10px 20px;
+            flex-shrink: 0;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .summary-total-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .summary-total-main {
+            display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+        }
+        .summary-label { font-size: 0.8rem; color: #777; font-weight: bold; }
+        .summary-amount { font-size: 1.25rem; color: #333; font-weight: bold; }
+        .summary-budget { font-size: 0.8rem; color: #888; }
+        .btn-genre-link {
+            background: #efeff4; color: #4a6fa5; border: 1px solid #dcdce2;
+            border-radius: 8px; padding: 5px 10px; font-size: 0.8rem; font-weight: bold;
+            cursor: pointer; white-space: nowrap; flex-shrink: 0;
+        }
+
+        #summary-genres {
+            display: flex; gap: 8px;
+            overflow-x: auto; overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding-bottom: 2px;
+        }
+        #summary-genres::-webkit-scrollbar { display: none; }
+
+        .genre-chip {
+            flex-shrink: 0;
+            background: #fff; border: 1px solid #dcdce2; border-radius: 10px;
+            padding: 6px 11px; font-size: 0.85rem; color: #444;
+            display: inline-flex; align-items: baseline; gap: 6px;
+            cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+        .genre-chip-name { color: #666; font-weight: bold; font-size: 0.8rem; }
+        .genre-chip-amount { color: #333; font-weight: bold; font-size: 0.92rem; }
+        .genre-chip.unassigned { background: #f2f2f6; border-style: dashed; }
+        .genre-chip.unassigned .genre-chip-name { color: #777; }
+
+        /* --- ② タンク一覧エリア --- */
         #tank-container {
             flex: 1; min-height: 0;
-            display: flex; gap: 40px; padding: 40px 20px;
+            display: flex; gap: 40px; padding: 28px 20px;
             overflow-x: auto; overflow-y: hidden; align-items: center;
             -webkit-overflow-scrolling: touch;
         }
@@ -42,7 +88,6 @@
             text-align: center; color: #777; margin-top: 50px;
         }
 
-        /* --- ② タンクのデザイン --- */
         .tank-wrapper { display: flex; flex-direction: column; align-items: center; gap: 15px; min-width: 220px; cursor: pointer; }
         .tank-lid { width: 45px; height: 16px; background-color: #a4a4a8; border-radius: 4px; }
 
@@ -99,7 +144,7 @@
         /* --- ③ スマホ向け（600px以下）2列グリッドレイアウト --- */
         @media (max-width: 600px) {
             header {
-                padding: max(12px, env(safe-area-inset-top)) 12px 12px 12px;
+                padding: max(12px, env(safe-area-inset-top)) 12px 10px 12px;
             }
             .month-selector { gap: 4px; }
             .month-selector button { font-size: 1.2rem; padding: 0 4px; }
@@ -108,11 +153,19 @@
             .btn { font-size: 0.9rem; padding: 4px 6px; }
             .btn-icon { font-size: 1.25rem; }
 
+            #summary-bar { padding: 8px 12px; gap: 6px; }
+            .summary-amount { font-size: 1.1rem; }
+            .summary-budget { font-size: 0.74rem; }
+            .btn-genre-link { font-size: 0.75rem; padding: 4px 8px; }
+            .genre-chip { padding: 5px 9px; gap: 5px; }
+            .genre-chip-name { font-size: 0.75rem; }
+            .genre-chip-amount { font-size: 0.85rem; }
+
             #tank-container {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 20px 14px;
-                padding: 20px 14px max(96px, calc(env(safe-area-inset-bottom) + 84px)) 14px;
+                gap: 16px 14px;
+                padding: 16px 14px max(96px, calc(env(safe-area-inset-bottom) + 84px)) 14px;
                 align-content: start;
                 align-items: start;
                 justify-items: center;
@@ -121,20 +174,20 @@
             }
 
             .tank-wrapper {
-                min-width: 0; width: 100%; max-width: 175px; gap: 8px;
+                min-width: 0; width: 100%; max-width: 175px; gap: 6px;
             }
-            .tank-lid { width: 34px; height: 11px; border-radius: 3px; }
+            .tank-lid { width: 34px; height: 10px; border-radius: 3px; }
             .tank-body {
-                width: 100%; height: 225px;
+                width: 100%; height: 205px;
                 border-width: 4px; border-radius: 14px;
                 box-sizing: border-box;
             }
             .tick::before, .tick::after { width: 8px; }
 
-            .tank-total { padding: 8px 10px; min-width: 76px; border-radius: 10px; }
-            .tank-total-amount { font-size: 1.05rem; }
-            .tank-budget-text { font-size: 0.72rem; }
-            .category-name { font-size: 1rem; }
+            .tank-total { padding: 7px 9px; min-width: 74px; border-radius: 10px; }
+            .tank-total-amount { font-size: 1.02rem; }
+            .tank-budget-text { font-size: 0.7rem; }
+            .category-name { font-size: 0.96rem; }
 
             .fab {
                 width: 54px; height: 54px; font-size: 32px; line-height: 50px;
@@ -152,15 +205,22 @@
 
         .modal {
             position: fixed; bottom: -100%; left: 0; right: 0;
-            background: #fff; padding: 24px 20px 40px 20px;
+            background: #fff; padding: 22px 20px 40px 20px;
             border-radius: 24px 24px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
             transition: bottom 0.3s ease; z-index: 101;
             display: flex; flex-direction: column; gap: 16px;
-            padding-bottom: max(40px, env(safe-area-inset-bottom));
+            padding-bottom: max(32px, env(safe-area-inset-bottom));
             max-height: 85vh;
         }
         .modal.active { bottom: 0; }
         .modal h2 { margin: 0; font-size: 1.25rem; color: #333; text-align: center; }
+
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #eee; padding-bottom: 12px; flex-shrink: 0;
+        }
+        .modal-header h2 { margin: 0; font-size: 1.3rem; color: #333; text-align: left; }
+        .modal-scroll { overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; -webkit-overflow-scrolling: touch; }
 
         .input-group { display: flex; flex-direction: column; gap: 8px; }
         .input-group label { font-size: 0.85rem; color: #666; font-weight: bold; }
@@ -170,15 +230,19 @@
         }
         input[type="date"] { font-family: -apple-system, sans-serif; }
 
-        .modal-actions { display: flex; gap: 15px; margin-top: 10px; }
+        .modal-actions { display: flex; gap: 15px; margin-top: 6px; }
         .modal-actions button {
             flex: 1; padding: 14px; font-size: 1.05rem; border-radius: 12px;
             border: none; font-weight: bold; cursor: pointer;
         }
-        .btn-cancel { background: #e9e9ed; color: #444; }
-        .btn-save { background: #4a6fa5; color: white; }
+        .btn-cancel { background: #e9e9ed; color: #444; border: none; cursor: pointer; font-weight: bold; }
+        .btn-save { background: #4a6fa5; color: white; border: none; cursor: pointer; font-weight: bold; }
+        .btn-close-sm { padding: 8px 16px; border-radius: 8px; font-size: 0.95rem; }
 
         #detail-modal { height: 80vh; }
+        #genre-modal { height: 82vh; }
+        #genre-detail-modal { height: 65vh; }
+
         .history-item {
             display: flex; align-items: center; background: #fff; padding: 14px 16px;
             border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); margin-bottom: 12px;
@@ -186,16 +250,39 @@
         }
         .history-actions { display: flex; gap: 8px; flex-shrink: 0; }
 
-        .btn-edit { background-color: #72a276; color: white; border: none; width: 34px; height: 34px; border-radius: 17px; font-size: 0.9rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .btn-delete { background-color: #c95a5a; color: white; border: none; width: 34px; height: 34px; border-radius: 17px; font-size: 1.1rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .btn-edit { background-color: #72a276; color: white; border: none; width: 34px; height: 34px; border-radius: 17px; font-size: 0.9rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .btn-delete { background-color: #c95a5a; color: white; border: none; width: 34px; height: 34px; border-radius: 17px; font-size: 1.1rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
         .category-item {
-            display: flex; align-items: center; justify-content: space-between;
-            background: #fdfdfd; padding: 10px 15px; border-radius: 8px; border: 1px solid #e5e5e9;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            background: #fdfdfd; padding: 10px 14px; border-radius: 10px; border: 1px solid #e5e5e9;
         }
-        .category-actions { display: flex; gap: 6px; }
+        .category-actions { display: flex; gap: 6px; flex-shrink: 0; }
         .btn-move { background: #e5e5ea; color: #444; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; font-weight: bold; }
-        .btn-move:disabled { opacity: 0.2; cursor: not-allowed; }
+        .btn-move:disabled { opacity: 0.25; cursor: not-allowed; }
+        .btn-sm-edit { width: 32px; height: 32px; border-radius: 8px; font-size: 0.85rem; }
+        .btn-sm-del { width: 32px; height: 32px; border-radius: 8px; font-size: 1rem; }
+
+        /* ジャンル設定・内訳用スタイル */
+        .inline-add-row { display: flex; gap: 8px; }
+        .inline-add-row input { flex: 1; min-width: 0; }
+        .inline-add-row button { padding: 0 18px; border-radius: 10px; font-size: 0.95rem; white-space: nowrap; }
+
+        .assign-select {
+            font-size: 0.95rem; padding: 8px 10px; border: 1px solid #dcdce2;
+            border-radius: 8px; background: #fff; color: #333; max-width: 55%;
+        }
+
+        .genre-summary-box {
+            background: #f4f4f7; border-radius: 12px; padding: 14px 16px;
+            display: flex; justify-content: space-between; align-items: baseline; flex-shrink: 0;
+        }
+        .genre-detail-row {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #fff; border: 1px solid #e9e9e9; border-radius: 12px;
+            padding: 14px 16px; cursor: pointer;
+        }
+        .section-note { font-size: 0.8rem; color: #888; margin: 0; line-height: 1.45; }
     </style>
 </head>
 <body>
@@ -213,13 +300,26 @@
         </div>
     </header>
 
+    <!-- 全体合計・ジャンル別合計サマリーバー -->
+    <div id="summary-bar">
+        <div class="summary-total-row">
+            <div class="summary-total-main">
+                <span class="summary-label">合計</span>
+                <span class="summary-amount" id="summary-total-amount">0円</span>
+                <span class="summary-budget" id="summary-total-budget"></span>
+            </div>
+            <button class="btn-genre-link" onclick="showGenreModal()">ジャンル設定</button>
+        </div>
+        <div id="summary-genres" style="display: none;"></div>
+    </div>
+
     <div id="tank-container"></div>
 
     <button class="fab" onclick="showExpenseModal()">＋</button>
 
     <div id="overlay" class="overlay" onclick="closeAllModals()"></div>
 
-    <!-- モーダル群 -->
+    <!-- ① 支出入力・編集モーダル -->
     <div id="expense-modal" class="modal">
         <h2 id="expense-modal-title">支出の入力</h2>
         <div class="input-group">
@@ -244,6 +344,7 @@
         </div>
     </div>
 
+    <!-- ② 予算設定モーダル -->
     <div id="budget-modal" class="modal">
         <h2>予算の設定</h2>
         <div class="input-group">
@@ -260,55 +361,114 @@
         </div>
     </div>
 
+    <!-- ③ カテゴリ履歴詳細モーダル -->
     <div id="detail-modal" class="modal">
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eef; padding-bottom: 15px; margin-bottom: 15px;">
-            <h2 id="detail-title" style="margin: 0; font-size: 1.4rem; color: #333;">詳細</h2>
-            <button class="btn-cancel" style="padding: 8px 16px; border-radius: 8px; font-weight: bold;" onclick="closeAllModals()">閉じる</button>
+        <div class="modal-header">
+            <h2 id="detail-title">詳細</h2>
+            <button class="btn-cancel btn-close-sm" onclick="closeAllModals()">閉じる</button>
         </div>
-        <div id="detail-content" style="overflow-y: auto; flex: 1;"></div>
+        <div id="detail-content" style="overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch;"></div>
     </div>
 
+    <!-- ④ ジャンル内訳モーダル -->
+    <div id="genre-detail-modal" class="modal">
+        <div class="modal-header">
+            <h2 id="genre-detail-title">ジャンル内訳</h2>
+            <button class="btn-cancel btn-close-sm" onclick="closeAllModals()">閉じる</button>
+        </div>
+        <div id="genre-detail-summary" class="genre-summary-box"></div>
+        <div id="genre-detail-list" class="modal-scroll"></div>
+    </div>
+
+    <!-- ⑤ ジャンル設定モーダル -->
+    <div id="genre-modal" class="modal">
+        <div class="modal-header">
+            <h2>ジャンルの管理・設定</h2>
+            <button class="btn-cancel btn-close-sm" onclick="closeAllModals()">閉じる</button>
+        </div>
+        <div class="modal-scroll">
+            <div class="input-group">
+                <label>ジャンルを追加</label>
+                <div class="inline-add-row">
+                    <input type="text" id="new-genre-input" placeholder="例: 生活費、娯楽費" onkeydown="if(event.key==='Enter') addGenre()">
+                    <button class="btn-save" onclick="addGenre()" style="background:#528a55;">追加</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>登録済みのジャンル（並べ替え・名前変更・削除）</label>
+                <div id="genre-manage-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid #eee; margin: 4px 0;">
+
+            <div class="input-group">
+                <label>各カテゴリのジャンル割り当て</label>
+                <p class="section-note">変更すると即座に自動保存され、上部の合計バーに反映されます。</p>
+                <div id="category-genre-assign-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ⑥ 設定・データ管理モーダル -->
     <div id="settings-modal" class="modal" style="overflow-y: auto;">
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 5px;">
-            <h2 style="margin: 0; font-size: 1.4rem;">設定・データ管理</h2>
-            <button class="btn-cancel" style="padding: 8px 16px; border-radius: 8px; font-weight: bold;" onclick="closeAllModals()">閉じる</button>
+        <div class="modal-header">
+            <h2>設定・データ管理</h2>
+            <button class="btn-cancel btn-close-sm" onclick="closeAllModals()">閉じる</button>
         </div>
 
         <div class="input-group">
             <label>カテゴリの管理・並べ替え</label>
-            <div id="category-manage-list" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px;"></div>
-            <button class="btn-save" onclick="addCategory()" style="background:#528a55; padding: 12px; border-radius: 12px; border:none; color:white; font-weight:bold; font-size:1.05rem; cursor:pointer;">＋ 新しいカテゴリを追加</button>
+            <div id="category-manage-list" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px;"></div>
+            <button class="btn-save" onclick="addCategory()" style="background:#528a55; padding: 12px; border-radius: 12px; font-size:1.05rem;">＋ 新しいカテゴリを追加</button>
         </div>
 
-        <hr style="border: none; border-top: 1px solid #eef; margin: 15px 0;">
+        <hr style="border: none; border-top: 1px solid #eef; margin: 6px 0;">
+
+        <div class="input-group">
+            <label>ジャンル別の集計設定</label>
+            <button class="btn-save" onclick="showGenreModal()" style="background:#559cad; padding: 12px; border-radius: 12px; font-size:1.05rem;">ジャンルの管理・割り当て</button>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid #eef; margin: 6px 0;">
 
         <div class="input-group">
             <label>データのバックアップ（書き出し）</label>
-            <button class="btn-save" onclick="exportData()" style="padding: 12px; border-radius: 12px; border:none; color:white; font-weight:bold; font-size:1.05rem; cursor:pointer;">📥 バックアップを保存</button>
+            <button class="btn-save" onclick="exportData()" style="padding: 12px; border-radius: 12px; font-size:1.05rem;">📥 バックアップを保存</button>
         </div>
 
         <div class="input-group">
             <label>データの復元（読み込み）</label>
-            <button class="btn-cancel" onclick="document.getElementById('import-file').click()" style="padding: 12px; border-radius: 12px; border:none; font-weight:bold; font-size:1.05rem; cursor:pointer;">📤 バックアップを復元</button>
+            <button class="btn-cancel" onclick="document.getElementById('import-file').click()" style="padding: 12px; border-radius: 12px; font-size:1.05rem;">📤 バックアップを復元</button>
             <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importData(event)">
         </div>
     </div>
 
-    <!-- --- ⑤ 動作とデータの仕組み（セーフティ強化・サイズ自動連動版） --- -->
+    <!-- --- ⑦ 動作とデータの仕組み --- -->
     <script>
         let categories = ['食費', '日用品'];
         let records = [];
         let budgets = {};
+        let genres = [];
+        let categoryGenres = {};
 
         try {
             const savedCat = JSON.parse(localStorage.getItem('wl_categories'));
-            if (savedCat && Array.isArray(savedCat)) categories = savedCat;
+            if (Array.isArray(savedCat)) categories = savedCat;
 
             const savedRec = JSON.parse(localStorage.getItem('wl_records'));
-            if (savedRec && Array.isArray(savedRec)) records = savedRec;
+            if (Array.isArray(savedRec)) records = savedRec;
 
             const savedBud = JSON.parse(localStorage.getItem('wl_budgets'));
-            if (savedBud && typeof savedBud === 'object') budgets = savedBud;
+            if (savedBud && typeof savedBud === 'object' && !Array.isArray(savedBud)) budgets = savedBud;
+
+            const savedGenres = JSON.parse(localStorage.getItem('wl_genres'));
+            if (Array.isArray(savedGenres)) genres = savedGenres;
+
+            const savedCatGenres = JSON.parse(localStorage.getItem('wl_category_genres'));
+            if (savedCatGenres && typeof savedCatGenres === 'object' && !Array.isArray(savedCatGenres)) {
+                categoryGenres = savedCatGenres;
+            }
         } catch (e) {
             console.error("データ読み込みエラー", e);
         }
@@ -320,6 +480,39 @@
         let currentDisplayDate = new Date();
         currentDisplayDate.setDate(1);
 
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatYen(num) {
+            return (Number(num) || 0).toLocaleString('ja-JP') + '円';
+        }
+
+        function getTargetMonthStr() {
+            const y = currentDisplayDate.getFullYear();
+            const m = String(currentDisplayDate.getMonth() + 1).padStart(2, '0');
+            return `${y}-${m}`;
+        }
+
+        function getCategoryBudget(category) {
+            const val = Number(budgets[category]);
+            return (val > 0) ? val : 10000;
+        }
+
+        function getCategoryMonthRecords(category, monthStr) {
+            return records.filter(r => r.category === category && r.date && r.date.startsWith(monthStr));
+        }
+
+        function getCategoryMonthTotal(category, monthStr) {
+            return getCategoryMonthRecords(category, monthStr)
+                .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+        }
+
         function updateMonthDisplay() {
             const y = currentDisplayDate.getFullYear();
             const m = String(currentDisplayDate.getMonth() + 1).padStart(2, '0');
@@ -330,7 +523,54 @@
         function prevMonth() { currentDisplayDate.setMonth(currentDisplayDate.getMonth() - 1); updateMonthDisplay(); }
         function nextMonth() { currentDisplayDate.setMonth(currentDisplayDate.getMonth() + 1); updateMonthDisplay(); }
 
-        // 画面サイズに応じたタンク実寸に合わせて水面の高さを設定
+        // 全体合計・ジャンル別合計サマリーを描画
+        function renderSummary() {
+            const monthStr = getTargetMonthStr();
+
+            let totalSpent = 0;
+            let totalBudget = 0;
+            categories.forEach(cat => {
+                totalSpent += getCategoryMonthTotal(cat, monthStr);
+                totalBudget += getCategoryBudget(cat);
+            });
+
+            document.getElementById('summary-total-amount').innerText = formatYen(totalSpent);
+            document.getElementById('summary-total-budget').innerText = categories.length > 0 ? `/ 予算 ${formatYen(totalBudget)}` : '';
+
+            const genresEl = document.getElementById('summary-genres');
+            if (genres.length === 0) {
+                genresEl.style.display = 'none';
+                genresEl.innerHTML = '';
+                return;
+            }
+
+            let chipsHTML = '';
+            genres.forEach((g, gIdx) => {
+                const members = categories.filter(c => categoryGenres[c] === g);
+                const gSpent = members.reduce((sum, c) => sum + getCategoryMonthTotal(c, monthStr), 0);
+                chipsHTML += `
+                    <button class="genre-chip" onclick="showGenreDetail(${gIdx})">
+                        <span class="genre-chip-name">${escapeHTML(g)}</span>
+                        <span class="genre-chip-amount">${formatYen(gSpent)}</span>
+                    </button>
+                `;
+            });
+
+            const unassignedCats = categories.filter(c => !categoryGenres[c] || !genres.includes(categoryGenres[c]));
+            if (unassignedCats.length > 0) {
+                const uSpent = unassignedCats.reduce((sum, c) => sum + getCategoryMonthTotal(c, monthStr), 0);
+                chipsHTML += `
+                    <button class="genre-chip unassigned" onclick="showGenreDetail('unassigned')">
+                        <span class="genre-chip-name">未分類</span>
+                        <span class="genre-chip-amount">${formatYen(uSpent)}</span>
+                    </button>
+                `;
+            }
+
+            genresEl.innerHTML = chipsHTML;
+            genresEl.style.display = 'flex';
+        }
+
         function applyWaterHeights() {
             document.querySelectorAll('.tank-body').forEach(body => {
                 const maxHeight = body.clientHeight;
@@ -342,6 +582,8 @@
         }
 
         function renderTanks() {
+            renderSummary();
+
             const container = document.getElementById('tank-container');
             container.innerHTML = '';
 
@@ -356,14 +598,12 @@
                 return;
             }
 
-            const targetY = currentDisplayDate.getFullYear();
-            const targetM = String(currentDisplayDate.getMonth() + 1).padStart(2, '0');
-            const targetMonthStr = `${targetY}-${targetM}`;
+            const targetMonthStr = getTargetMonthStr();
 
-            categories.forEach(category => {
-                const categoryRecords = records.filter(r => r.category === category && r.date && r.date.startsWith(targetMonthStr));
-                const totalSpent = categoryRecords.reduce((sum, record) => sum + record.amount, 0);
-                const categoryBudget = (budgets[category] && budgets[category] > 0) ? budgets[category] : 10000;
+            categories.forEach((category, catIdx) => {
+                const categoryRecords = getCategoryMonthRecords(category, targetMonthStr);
+                const totalSpent = categoryRecords.reduce((sum, record) => sum + (Number(record.amount) || 0), 0);
+                const categoryBudget = getCategoryBudget(category);
 
                 let waterHTML = '';
                 categoryRecords.forEach((record, index) => {
@@ -373,7 +613,7 @@
                 });
 
                 const tankHTML = `
-                    <div class="tank-wrapper" onclick="showDetailModal('${category}')">
+                    <div class="tank-wrapper" onclick="showDetailModalByIndex(${catIdx})">
                         <div class="tank-lid"></div>
                         <div class="tank-body">
                             <div class="tank-ticks">
@@ -384,11 +624,11 @@
                                 ${waterHTML}
                             </div>
                             <div class="tank-total">
-                                <div class="tank-total-amount">${totalSpent}円</div>
-                                <div class="tank-budget-text">予算: ${categoryBudget}円</div>
+                                <div class="tank-total-amount">${formatYen(totalSpent)}</div>
+                                <div class="tank-budget-text">予算: ${formatYen(categoryBudget)}</div>
                             </div>
                         </div>
-                        <div class="category-name">${category}</div>
+                        <div class="category-name">${escapeHTML(category)}</div>
                     </div>
                 `;
                 container.insertAdjacentHTML('beforeend', tankHTML);
@@ -406,21 +646,202 @@
             document.getElementById('expense-modal').classList.remove('active');
             document.getElementById('budget-modal').classList.remove('active');
             document.getElementById('detail-modal').classList.remove('active');
+            document.getElementById('genre-detail-modal').classList.remove('active');
+            document.getElementById('genre-modal').classList.remove('active');
             document.getElementById('settings-modal').classList.remove('active');
             currentEditId = null;
         }
 
+        /* --- ジャンル管理・設定 --- */
+        function showGenreModal() {
+            document.getElementById('settings-modal').classList.remove('active');
+            document.getElementById('genre-detail-modal').classList.remove('active');
+            renderGenreManager();
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById('genre-modal').classList.add('active');
+        }
+
+        function renderGenreManager() {
+            const listEl = document.getElementById('genre-manage-list');
+            if (genres.length === 0) {
+                listEl.innerHTML = '<p class="section-note">まだジャンルがありません。上の入力欄から「生活費」や「娯楽費」などを追加してください。</p>';
+            } else {
+                listEl.innerHTML = genres.map((g, idx) => `
+                    <div class="category-item">
+                        <span style="font-weight:bold; font-size:1rem; color:#444; word-break:break-word;">${escapeHTML(g)}</span>
+                        <div class="category-actions">
+                            <button class="btn-move" onclick="moveGenre(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>▲</button>
+                            <button class="btn-move" onclick="moveGenre(${idx}, 1)" ${idx === genres.length - 1 ? 'disabled' : ''}>▼</button>
+                            <button class="btn-edit btn-sm-edit" onclick="renameGenre(${idx})">✎</button>
+                            <button class="btn-delete btn-sm-del" onclick="deleteGenre(${idx})">×</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const assignEl = document.getElementById('category-genre-assign-list');
+            if (categories.length === 0) {
+                assignEl.innerHTML = '<p class="section-note">先に「⚙️」からカテゴリを追加してください。</p>';
+                return;
+            }
+
+            assignEl.innerHTML = categories.map((cat, catIdx) => {
+                const assigned = categoryGenres[cat] || '';
+                const assignedIdx = genres.indexOf(assigned);
+                const optionsHTML =
+                    `<option value="" ${assignedIdx === -1 ? 'selected' : ''}>未分類</option>` +
+                    genres.map((g, gIdx) =>
+                        `<option value="${gIdx}" ${assignedIdx === gIdx ? 'selected' : ''}>${escapeHTML(g)}</option>`
+                    ).join('');
+                return `
+                    <div class="category-item">
+                        <span style="font-weight:bold; font-size:1rem; color:#444; word-break:break-word;">${escapeHTML(cat)}</span>
+                        <select class="assign-select" onchange="assignCategoryGenre(${catIdx}, this.value)">
+                            ${optionsHTML}
+                        </select>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveGenreState() {
+            localStorage.setItem('wl_genres', JSON.stringify(genres));
+            localStorage.setItem('wl_category_genres', JSON.stringify(categoryGenres));
+        }
+
+        function addGenre() {
+            const input = document.getElementById('new-genre-input');
+            const name = input.value.trim();
+            if (!name) return alert("ジャンル名を入力してください。");
+            if (name === '未分類') return alert("「未分類」は自動で使用されるため、別の名前にしてください。");
+            if (genres.includes(name)) return alert("そのジャンルは既に存在します。");
+
+            genres.push(name);
+            saveGenreState();
+            input.value = '';
+            renderGenreManager();
+            renderSummary();
+        }
+
+        function moveGenre(index, direction) {
+            if (index + direction < 0 || index + direction >= genres.length) return;
+            const temp = genres[index];
+            genres[index] = genres[index + direction];
+            genres[index + direction] = temp;
+            saveGenreState();
+            renderGenreManager();
+            renderSummary();
+        }
+
+        function renameGenre(index) {
+            const oldName = genres[index];
+            const input = prompt("新しいジャンル名を入力してください:", oldName);
+            if (input === null) return;
+            const newName = input.trim();
+            if (!newName || newName === oldName) return;
+            if (newName === '未分類') return alert("「未分類」は自動で使用されるため、別の名前にしてください。");
+            if (genres.includes(newName)) return alert("そのジャンルは既に存在します。");
+
+            genres[index] = newName;
+            Object.keys(categoryGenres).forEach(cat => {
+                if (categoryGenres[cat] === oldName) categoryGenres[cat] = newName;
+            });
+            saveGenreState();
+            renderGenreManager();
+            renderSummary();
+        }
+
+        function deleteGenre(index) {
+            const g = genres[index];
+            if (!confirm(`ジャンル「${g}」を削除しますか？\n\n※所属していたカテゴリや支出記録は削除されず、「未分類」に戻ります。`)) return;
+
+            genres.splice(index, 1);
+            Object.keys(categoryGenres).forEach(cat => {
+                if (categoryGenres[cat] === g) delete categoryGenres[cat];
+            });
+            saveGenreState();
+            renderGenreManager();
+            renderSummary();
+        }
+
+        function assignCategoryGenre(catIdx, genreIdxVal) {
+            const cat = categories[catIdx];
+            if (!cat) return;
+            if (genreIdxVal === '') {
+                delete categoryGenres[cat];
+            } else {
+                const targetGenre = genres[Number(genreIdxVal)];
+                if (targetGenre) categoryGenres[cat] = targetGenre;
+            }
+            saveGenreState();
+            renderSummary();
+        }
+
+        function showGenreDetail(target) {
+            const monthStr = getTargetMonthStr();
+            const mNum = String(currentDisplayDate.getMonth() + 1).padStart(2, '0');
+
+            let genreName = '未分類';
+            let members = [];
+            if (target === 'unassigned') {
+                members = categories.filter(c => !categoryGenres[c] || !genres.includes(categoryGenres[c]));
+            } else {
+                const g = genres[Number(target)];
+                if (!g) return;
+                genreName = g;
+                members = categories.filter(c => categoryGenres[c] === g);
+            }
+
+            let sumSpent = 0;
+            let sumBudget = 0;
+            let rowsHTML = '';
+            members.forEach(cat => {
+                const catIdx = categories.indexOf(cat);
+                const cSpent = getCategoryMonthTotal(cat, monthStr);
+                const cBudget = getCategoryBudget(cat);
+                sumSpent += cSpent;
+                sumBudget += cBudget;
+                rowsHTML += `
+                    <div class="genre-detail-row" onclick="showDetailModalByIndex(${catIdx})">
+                        <div style="min-width:0;">
+                            <div style="font-weight:bold; font-size:1.05rem; color:#333;">${escapeHTML(cat)}</div>
+                            <div style="font-size:0.78rem; color:#888; margin-top:2px;">予算: ${formatYen(cBudget)}</div>
+                        </div>
+                        <div style="font-weight:bold; font-size:1.15rem; color:#444; white-space:nowrap;">${formatYen(cSpent)} ›</div>
+                    </div>
+                `;
+            });
+
+            if (members.length === 0) {
+                rowsHTML = '<p style="text-align:center; color:#888; margin-top:24px; font-size:0.95rem;">割り当てられたカテゴリがありません。<br>「ジャンル設定」からカテゴリを追加できます。</p>';
+            }
+
+            document.getElementById('genre-detail-title').innerText = `${genreName} (${mNum}月) の内訳`;
+            document.getElementById('genre-detail-summary').innerHTML = `
+                <span style="font-weight:bold; color:#666; font-size:0.9rem;">合計支出</span>
+                <div style="text-align:right;">
+                    <div style="font-weight:bold; font-size:1.3rem; color:#222;">${formatYen(sumSpent)}</div>
+                    <div style="font-size:0.78rem; color:#777;">予算合計: ${formatYen(sumBudget)}</div>
+                </div>
+            `;
+            document.getElementById('genre-detail-list').innerHTML = rowsHTML;
+
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById('genre-detail-modal').classList.add('active');
+        }
+
+        /* --- カテゴリ管理 --- */
         function renderCategoryManager() {
             const container = document.getElementById('category-manage-list');
             container.innerHTML = '';
             categories.forEach((cat, index) => {
                 container.innerHTML += `
                     <div class="category-item">
-                        <span style="font-weight:bold; font-size:1.05rem; color:#444;">${cat}</span>
+                        <span style="font-weight:bold; font-size:1.05rem; color:#444;">${escapeHTML(cat)}</span>
                         <div class="category-actions">
                             <button class="btn-move" onclick="moveCategory(${index}, -1)" ${index === 0 ? 'disabled' : ''}>▲</button>
                             <button class="btn-move" onclick="moveCategory(${index}, 1)" ${index === categories.length - 1 ? 'disabled' : ''}>▼</button>
-                            <button class="btn-delete" style="width:32px; height:32px; border-radius:8px; font-size: 1rem;" onclick="deleteCategoryWhole(${index})">×</button>
+                            <button class="btn-delete btn-sm-del" onclick="deleteCategoryWhole(${index})">×</button>
                         </div>
                     </div>
                 `;
@@ -443,9 +864,11 @@
             categories.splice(index, 1);
             records = records.filter(r => r.category !== cat);
             delete budgets[cat];
+            delete categoryGenres[cat];
             localStorage.setItem('wl_categories', JSON.stringify(categories));
             localStorage.setItem('wl_records', JSON.stringify(records));
             localStorage.setItem('wl_budgets', JSON.stringify(budgets));
+            saveGenreState();
             renderCategoryManager();
             renderTanks();
         }
@@ -468,11 +891,12 @@
             }
         }
 
+        /* --- 支出の入力・編集・削除 --- */
         function showExpenseModal() {
             if (categories.length === 0) return alert("先に右上の⚙️からカテゴリを追加してください。");
             document.getElementById('expense-modal-title').innerText = "支出の入力";
             const select = document.getElementById('expense-category');
-            select.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            select.innerHTML = categories.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
 
             if (!currentEditId) {
                 const today = new Date();
@@ -509,9 +933,11 @@
             }
             localStorage.setItem('wl_records', JSON.stringify(records));
 
-            const savedDateObj = new Date(dateVal);
-            currentDisplayDate.setFullYear(savedDateObj.getFullYear());
-            currentDisplayDate.setMonth(savedDateObj.getMonth());
+            const parts = dateVal.split('-');
+            if (parts.length >= 2) {
+                currentDisplayDate.setFullYear(Number(parts[0]));
+                currentDisplayDate.setMonth(Number(parts[1]) - 1);
+            }
             updateMonthDisplay();
             closeAllModals();
         }
@@ -527,7 +953,7 @@
             document.getElementById('expense-date').value = dStr;
 
             const select = document.getElementById('expense-category');
-            select.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            select.innerHTML = categories.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
             select.value = record.category;
 
             document.getElementById('expense-amount').value = record.amount;
@@ -545,10 +971,11 @@
             if (currentOpenCategory) showDetailModal(currentOpenCategory);
         }
 
+        /* --- 予算設定 --- */
         function showBudgetModal() {
             if (categories.length === 0) return alert("先に右上の⚙️からカテゴリを追加してください。");
             const select = document.getElementById('budget-category');
-            select.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            select.innerHTML = categories.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
             loadExistingBudget();
             document.getElementById('overlay').classList.add('active');
             document.getElementById('budget-modal').classList.add('active');
@@ -569,18 +996,24 @@
             closeAllModals();
         }
 
+        /* --- 履歴詳細 --- */
+        function showDetailModalByIndex(catIdx) {
+            const cat = categories[catIdx];
+            if (!cat) return;
+            document.getElementById('genre-detail-modal').classList.remove('active');
+            showDetailModal(cat);
+        }
+
         function showDetailModal(category) {
             currentOpenCategory = category;
-            const targetY = currentDisplayDate.getFullYear();
+            const targetMonthStr = getTargetMonthStr();
             const targetM = String(currentDisplayDate.getMonth() + 1).padStart(2, '0');
-            const targetMonthStr = `${targetY}-${targetM}`;
 
             document.getElementById('detail-title').innerText = `${category} (${targetM}月) の履歴`;
             const content = document.getElementById('detail-content');
 
-            const categoryRecords = records.filter(r => r.category === category && r.date && r.date.startsWith(targetMonthStr));
+            const categoryRecords = getCategoryMonthRecords(category, targetMonthStr);
             let listHTML = '';
-
             const reversedRecords = [...categoryRecords].reverse();
 
             reversedRecords.forEach((record, revIndex) => {
@@ -595,7 +1028,7 @@
                     } else {
                         const parts = record.date.split('-');
                         if (parts.length >= 3) {
-                            displayDate = parseInt(parts[1]) + '/' + parseInt(parts[2]);
+                            displayDate = parseInt(parts[1], 10) + '/' + parseInt(parts[2], 10);
                         }
                     }
                 }
@@ -606,10 +1039,10 @@
                     <div class="history-item">
                         <div style="width: 20px; height: 20px; border-radius: 10px; background-color: ${color}; flex-shrink: 0;"></div>
                         <div style="flex: 1; min-width: 0;">
-                            <div style="font-size: 0.8rem; color: #888;">${displayDate}</div>
-                            <div style="font-weight: bold; font-size: 1.05rem; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${record.memo || '入力なし'}</div>
+                            <div style="font-size: 0.8rem; color: #888;">${escapeHTML(displayDate)}</div>
+                            <div style="font-weight: bold; font-size: 1.05rem; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHTML(record.memo || '入力なし')}</div>
                         </div>
-                        <div style="font-size: 1.2rem; font-weight: bold; color: #444; margin-right: 4px;">${record.amount}円</div>
+                        <div style="font-size: 1.15rem; font-weight: bold; color: #444; margin-right: 4px; white-space: nowrap;">${formatYen(record.amount)}</div>
 
                         <div class="history-actions">
                             <button class="btn-edit" onclick="event.stopPropagation(); editRecord(${record.id})">✎</button>
@@ -626,15 +1059,22 @@
             document.getElementById('detail-modal').classList.add('active');
         }
 
+        /* --- バックアップ・復元 --- */
         function exportData() {
-            const data = { categories: categories, records: records, budgets: budgets };
+            const data = {
+                categories: categories,
+                records: records,
+                budgets: budgets,
+                genres: genres,
+                categoryGenres: categoryGenres
+            };
             const jsonStr = JSON.stringify(data, null, 2);
             const blob = new Blob([jsonStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
             const d = new Date();
-            const dateStr = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+            const dateStr = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
             a.download = `kakeibo_backup_${dateStr}.json`;
             document.body.appendChild(a);
             a.click();
@@ -657,9 +1097,16 @@
                         categories = imported.categories;
                         records = imported.records;
                         budgets = imported.budgets;
+                        genres = Array.isArray(imported.genres) ? imported.genres : [];
+                        categoryGenres = (imported.categoryGenres && typeof imported.categoryGenres === 'object' && !Array.isArray(imported.categoryGenres))
+                            ? imported.categoryGenres
+                            : {};
+
                         localStorage.setItem('wl_categories', JSON.stringify(categories));
                         localStorage.setItem('wl_records', JSON.stringify(records));
                         localStorage.setItem('wl_budgets', JSON.stringify(budgets));
+                        saveGenreState();
+
                         alert("データの復元が完了しました！");
                         closeAllModals();
                         updateMonthDisplay();
